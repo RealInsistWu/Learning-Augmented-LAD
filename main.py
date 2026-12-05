@@ -1452,18 +1452,6 @@ def plot_algorithm_curve(
     )
 
 
-def make_panel_text_bold(text: Text) -> None:
-    """Make panel-only text visibly bold in both raster and vector output."""
-
-    text.set_fontweight("bold")
-    text.set_path_effects(
-        [
-            path_effects.withStroke(linewidth=0.45, foreground=text.get_color()),
-            path_effects.Normal(),
-        ]
-    )
-
-
 def format_panel(
     axis: Axes,
     title: str,
@@ -1471,16 +1459,13 @@ def format_panel(
 ) -> None:
     """Apply shared typography and axes formatting."""
 
-    title_text = axis.set_title(title, fontsize=31, fontweight="bold")
-    make_panel_text_bold(title_text)
+    axis.set_title(title, fontsize=31, fontweight="normal")
     axis.set_xticks(DEFAULT_REPLACEMENT_TICKS)
     axis.set_xlim(0.0, 1.0)
     axis.set_ylim(y_limits[0]-0.1,y_limits[1]+0.1)
     axis.set_yticks(np.arange(y_limits[0], y_limits[1] + EPS, 0.5))
     axis.tick_params(axis="both", which="major", labelsize=28, width=1.8, length=6)
     axis.tick_params(axis="both", which="minor", labelsize=28, width=1.4, length=4)
-    for tick_label in axis.get_xticklabels() + axis.get_yticklabels():
-        make_panel_text_bold(tick_label)
     axis.grid(True, alpha=0.25)
 
 
@@ -1566,7 +1551,7 @@ def legend_line_sample(algorithm: str) -> DrawingArea:
 def legend_label(algorithm: str) -> OffsetBox:
     """Use LaTeX only for the lambda expression inside an algorithm label."""
 
-    text_properties = {"fontsize": 28, "fontweight": "bold"}
+    text_properties = {"fontsize": 28, "fontweight": "normal"}
     if algorithm == "Blind-Following":
         return TextArea(algorithm, textprops=text_properties)
     if algorithm.startswith("LA-B("):
@@ -1581,7 +1566,7 @@ def legend_label(algorithm: str) -> OffsetBox:
         children=[
             TextArea(f"{family} (", textprops=text_properties),
             TextArea(
-                rf"$\bm{{\lambda}}\bm{{={lam:.1f}}}$",
+                rf"$\lambda={lam:.1f}$",
                 textprops={"fontsize": 31, "usetex": True},
             ),
             TextArea(")", textprops=text_properties),
@@ -1648,10 +1633,10 @@ def add_shared_xlabel(figure: plt.Figure) -> None:
 
     label = TextArea(
         "Replacement rate",
-        textprops={"fontsize": 32, "fontweight": "bold"},
+        textprops={"fontsize": 32, "fontweight": "normal"},
     )
     variable = TextArea(
-        r"$\bm{p}$",
+        r"$p$",
         textprops={"fontsize": 34, "usetex": True},
     )
     packed_label = HPacker(
@@ -1688,7 +1673,7 @@ def make_plots(summary: pd.DataFrame, output: Path) -> None:
     figure, axes = plt.subplots(
         len(spatial_distributions),
         len(datasets),
-        figsize=(7.3 * len(datasets), 5.2 * len(spatial_distributions)),
+        figsize=(7.3 * len(datasets), 5.6 * len(spatial_distributions)),
         sharex=True,
         # Keep the original programs' independent vertical scaling.  This
         # prevents a high-variance panel from compressing the other curves.
@@ -1719,7 +1704,7 @@ def make_plots(summary: pd.DataFrame, output: Path) -> None:
     figure.supylabel(
         "ACR (Mean of 100 trials " + r"$\mathrm{\pm}$" + " 1 s.d.)",
         fontsize=29,
-        fontweight="bold",
+        fontweight="normal",
         # usetex=True,
         x=0.045,
     )
