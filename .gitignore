@@ -5,22 +5,9 @@ __pycache__/
 venv/
 .pytest_cache/
 
-# Generated experiments, datasets and local outputs
-results/
-data/
-datasets/
+# New experiment runs; the released results/ files remain tracked
+results/*/
 outputs/
-*.csv
-*.tsv
-*.parquet
-*.npy
-*.npz
-*.pkl
-*.pickle
-*.h5
-*.hdf5
-*.xlsx
-*.zip
 
 # Local machine files and credentials
 .DS_Store

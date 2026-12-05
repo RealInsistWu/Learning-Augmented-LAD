@@ -1,0 +1,46 @@
+{
+  "time_steps": 100,
+  "locations": 100,
+  "synthetic_trials": 100,
+  "trial_start": 0,
+  "distributions": [
+    "poisson",
+    "lomax",
+    "iterated_poisson"
+  ],
+  "spatial_distributions": [
+    "uniform",
+    "discrete_normal"
+  ],
+  "replacement_rates": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0
+  ],
+  "lambdas": [
+    0.4,
+    0.6,
+    0.8,
+    1.0
+  ],
+  "iterated_poisson_steps": 10,
+  "lomax_shape": 2.0,
+  "normal_mu": 50.5,
+  "normal_sigma": 16.5,
+  "seed": 42,
+  "out_dir": "results",
+  "error": "sd",
+  "milp_time_limit": null,
+  "milp_gap": 1e-09,
+  "offline_max_variables": 2000000,
+  "plot_only": 0,
+  "quick": false
+}
