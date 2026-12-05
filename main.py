@@ -36,7 +36,7 @@ import math
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, List, Optional, Sequence, Tuple
+from typing import Iterable, List, Optional, Sequence, Tuple, Union
 
 import matplotlib
 
@@ -61,9 +61,11 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.special import ndtr
 from scipy.sparse import coo_matrix
 plt.rcParams.update({
-    "font.family": "DejaVu Sans",
+    "font.family": "Helvetica",
     "font.weight": "normal",
-    "mathtext.fontset": "dejavusans",
+    "mathtext.fontset": "cm",
+    "axes.linewidth": 1.6,
+    "grid.linewidth": 1.6,
     "text.usetex": False,
 })
 
@@ -1393,8 +1395,18 @@ FALLBACK_COLORS = [
     "tab:gray",
 ]
 
+ACCESSIBLE_LINE_COLORS = {
+    "tab:orange": "#643205",
+    "tab:red": "#7d1617",
+    "tab:brown": "#59362f",
+    "tab:purple": "#4d3562",
+    "tab:blue": "#114265",
+}
+LAMBDA_DASH_SCALES = {0.4: 0.65, 0.6: 0.90, 0.8: 1.20, 1.0: 1.60}
 
-def curve_color(algorithm: str, lam: Optional[float]) -> str:
+
+def band_color(algorithm: str, lam: Optional[float]) -> str:
+    """Keep the original color palette for the uncertainty fills."""
     if algorithm == "Blind-Following":
         return "tab:orange"
     if lam is None:
@@ -1408,11 +1420,21 @@ def curve_color(algorithm: str, lam: Optional[float]) -> str:
     return FALLBACK_COLORS[index % len(FALLBACK_COLORS)]
 
 
-def algorithm_line_style(algorithm: str) -> str:
+def curve_color(algorithm: str, lam: Optional[float]) -> str:
+    """Use a darker shade of the original hue for readable foreground lines."""
+    color = band_color(algorithm, lam)
+    return ACCESSIBLE_LINE_COLORS.get(color, color)
+
+
+def algorithm_line_style(
+    algorithm: str,
+) -> Union[str, Tuple[int, Tuple[float, ...]]]:
+    """Retain each line family and encode lambda in its dash spacing."""
+    spacing = LAMBDA_DASH_SCALES.get(round(algorithm_lambda(algorithm), 12), 1.0)
     if algorithm.startswith("LA-B("):
-        return "-."
+        return (0, tuple(spacing * value for value in (6.0, 2.0, 1.0, 2.0)))
     if algorithm.startswith("LA-RB("):
-        return ":"
+        return (0, (1.0, 3.0 * spacing))
     if algorithm == "Blind-Following":
         return "--"
     return "-"
@@ -1450,7 +1472,7 @@ def plot_algorithm_curve(
         x,
         np.maximum(0.0, y - error),
         y + error,
-        color=line.get_color(),
+        color=band_color(algorithm, lam),
         alpha=0.08,
         linewidth=0,
     )
@@ -1469,7 +1491,7 @@ def format_panel(
     axis.set_ylim(y_limits[0]-0.1,y_limits[1]+0.1)
     axis.set_yticks(np.arange(y_limits[0], y_limits[1] + EPS, 0.5))
     axis.tick_params(axis="both", which="major", labelsize=28, width=1.8, length=6)
-    axis.tick_params(axis="both", which="minor", labelsize=28, width=1.4, length=4)
+    axis.tick_params(axis="both", which="minor", labelsize=28, width=1.6, length=4)
     axis.grid(True, alpha=0.25)
 
 
@@ -1624,7 +1646,7 @@ def add_shared_legend(
         pad=0.5,
         borderpad=0,
     )
-    legend.patch.set_linewidth(1.0)
+    legend.patch.set_linewidth(1.6)
     legend.patch.set_edgecolor("0.8")
     legend.patch.set_facecolor("white")
     legend.patch.set_alpha(0.8)

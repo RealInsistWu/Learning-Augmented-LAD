@@ -37,12 +37,12 @@ LABEL_SIZE = 10
 mpl.rcParams.update(
     {
         "font.family": "serif",
-        "font.serif": ["STIX Two Text", "Times New Roman", "STIXGeneral", "DejaVu Serif"],
+        "font.serif": ["Times"],
         "font.size": LABEL_SIZE,
         "axes.linewidth": 0.8,
         "svg.fonttype": "path",
         "pdf.fonttype": 42,
-        "mathtext.fontset": "stix",
+        "mathtext.fontset": "cm",
     }
 )
 
@@ -290,7 +290,7 @@ def draw_phase_strip(ax: plt.Axes) -> None:
             s=[17, 12, 8],
             facecolor=RED,
             edgecolor=RED_DARK,
-            linewidth=0.35,
+            linewidth=0.55,
             zorder=5,
         )
         ax.text(x, 0.255, label, ha="center", va="top", fontsize=LABEL_SIZE, color=BLACK)

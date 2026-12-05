@@ -85,7 +85,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Plotting also requires a TeX installation providing `latex`, `dvipng` and `kpsewhich`, with the `bm`, `type1cm` and `type1ec` packages. Matplotlib uses the non-interactive Agg backend, so a display server is not required.
+Plotting requires the Helvetica and Times font families to be installed. The released figures use Helvetica for experiment labels, Times for schematic labels, and Matplotlib’s Computer Modern math fonts for mathematical notation. Plotting uses the non-interactive Agg backend and MathText; no display server or external TeX installation is required.
 
 ### 2. Run a Small End-to-End Experiment
 
@@ -138,7 +138,7 @@ results/
 └── hard_instance.svg     # Hard-instance schematic SVG
 ```
 
-The released files above are tracked in this repository. New experiment runs under `results/smoke` and `results/paper` remain local and are ignored by Git. To replot a new full run, use `python main.py --plot-only --out-dir results/paper`. Figure 1 uses a seven-inch canvas with 10 pt main labels. Figure 2 preserves the original color palette, line styles, uncertainty fills, two-row legend and six-panel layout. Text and mathematical symbols use matching DejaVu Sans fonts, with regular weight and no added stroke. Font sizes and figure dimensions are adjusted so main labels remain at least 9 pt at the manuscript text width, and the legend is moved upward to clear the vertical axis title. The PDF export draws text and mathematical symbols as vector outlines, avoiding Type 3 and CID/Identity-H fonts. All recorded mean values and uncertainty ranges remain unchanged.
+The released files above are tracked in this repository. New experiment runs under `results/smoke` and `results/paper` remain local and are ignored by Git. To replot a new full run, use `python main.py --plot-only --out-dir results/paper`. Figure 1 uses a seven-inch canvas with 10 pt main labels. Figure 2 retains the original six-panel layout, two-row legend, uncertainty-fill colors and transparency. Foreground curves use darker shades of the original hues to maintain contrast over the shaded regions. Dash-dot, dotted and dashed method families are retained, with lambda-dependent dash spacing for grayscale reading. Labels use regular Helvetica or Times, with Computer Modern for mathematical notation. Main labels remain at least 9 pt and stroked lines at least 0.5 pt at manuscript width. The legend stays above the panels, clear of the vertical axis title. PDF text is exported as vector outlines, avoiding Type 3 and CID/Identity-H fonts. All recorded mean values and uncertainty ranges remain unchanged.
 
 For all command-line options:
 
