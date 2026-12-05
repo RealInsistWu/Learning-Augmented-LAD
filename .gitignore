@@ -13,3 +13,10 @@ outputs/
 .DS_Store
 .env
 .env.*
+
+# Local plotting caches and default standalone exports
+.mplconfig/
+.cache/
+/hard_instance.pdf
+/hard_instance.png
+/hard_instance.svg

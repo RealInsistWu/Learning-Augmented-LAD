@@ -1471,14 +1471,14 @@ def format_panel(
 ) -> None:
     """Apply shared typography and axes formatting."""
 
-    title_text = axis.set_title(title, fontsize=20, fontweight="bold")
+    title_text = axis.set_title(title, fontsize=31, fontweight="bold")
     make_panel_text_bold(title_text)
     axis.set_xticks(DEFAULT_REPLACEMENT_TICKS)
     axis.set_xlim(0.0, 1.0)
     axis.set_ylim(y_limits[0]-0.1,y_limits[1]+0.1)
     axis.set_yticks(np.arange(y_limits[0], y_limits[1] + EPS, 0.5))
-    axis.tick_params(axis="both", which="major", labelsize=18, width=1.8, length=6)
-    axis.tick_params(axis="both", which="minor", labelsize=16, width=1.4, length=4)
+    axis.tick_params(axis="both", which="major", labelsize=28, width=1.8, length=6)
+    axis.tick_params(axis="both", which="minor", labelsize=28, width=1.4, length=4)
     for tick_label in axis.get_xticklabels() + axis.get_yticklabels():
         make_panel_text_bold(tick_label)
     axis.grid(True, alpha=0.25)
@@ -1508,12 +1508,17 @@ SPATIAL_TITLES = {
 
 
 def save_figure(figure: plt.Figure, output: Path, stem: str) -> None:
+    """Preserve the original style and check label size at manuscript width."""
+    figure.canvas.draw()
+    renderer = figure.canvas.get_renderer()
+    visible = [text for text in figure.findobj(match=Text)
+               if text.get_visible() and text.get_text().strip()]
+    padding = float(matplotlib.rcParams["savefig.pad_inches"])
+    export_width_inches = figure.get_tightbbox(renderer).width + 2 * padding
+    minimum_at_paper_width = min(text.get_fontsize() for text in visible) * 7.0 / export_width_inches
+    if minimum_at_paper_width < 9.0:
+        raise ValueError(f"Main figure labels would be only {minimum_at_paper_width:.2f} pt at manuscript width")
     figure.savefig(output / f"{stem}.png", dpi=500, bbox_inches="tight")
-
-    # Export native glyph outlines for Matplotlib text. This preserves the
-    # existing appearance while avoiding Type 3 and CID/Identity-H fonts.
-    # LaTeX-rendered text keeps its embedded Type 1 fonts. Restore the artists
-    # afterwards so this PDF-only export does not affect other output formats.
     outlined_text = []
     for text in figure.findobj(match=Text):
         if not text.get_usetex() and not text.get_path_effects():
@@ -1524,6 +1529,8 @@ def save_figure(figure: plt.Figure, output: Path, stem: str) -> None:
     finally:
         for text in outlined_text:
             text.set_path_effects([])
+    with matplotlib.rc_context({"svg.fonttype": "path"}):
+        figure.savefig(output / f"{stem}.svg", bbox_inches="tight")
 
 
 def ordered_values(
@@ -1559,7 +1566,7 @@ def legend_line_sample(algorithm: str) -> DrawingArea:
 def legend_label(algorithm: str) -> OffsetBox:
     """Use LaTeX only for the lambda expression inside an algorithm label."""
 
-    text_properties = {"fontsize": 18, "fontweight": "bold"}
+    text_properties = {"fontsize": 28, "fontweight": "bold"}
     if algorithm == "Blind-Following":
         return TextArea(algorithm, textprops=text_properties)
     if algorithm.startswith("LA-B("):
@@ -1575,7 +1582,7 @@ def legend_label(algorithm: str) -> OffsetBox:
             TextArea(f"{family} (", textprops=text_properties),
             TextArea(
                 rf"$\bm{{\lambda}}\bm{{={lam:.1f}}}$",
-                textprops={"fontsize": 20, "usetex": True},
+                textprops={"fontsize": 31, "usetex": True},
             ),
             TextArea(")", textprops=text_properties),
         ],
@@ -1621,7 +1628,7 @@ def add_shared_legend(
     )
     legend = AnchoredOffsetbox(
         loc="upper center",
-        bbox_to_anchor=(0.5, 1.0),
+        bbox_to_anchor=(0.5, 1.03),
         bbox_transform=figure.transFigure,
         child=legend_content,
         frameon=True,
@@ -1641,11 +1648,11 @@ def add_shared_xlabel(figure: plt.Figure) -> None:
 
     label = TextArea(
         "Replacement rate",
-        textprops={"fontsize": 25, "fontweight": "bold"},
+        textprops={"fontsize": 32, "fontweight": "bold"},
     )
     variable = TextArea(
         r"$\bm{p}$",
-        textprops={"fontsize": 27, "usetex": True},
+        textprops={"fontsize": 34, "usetex": True},
     )
     packed_label = HPacker(
         children=[label, variable],
@@ -1681,7 +1688,7 @@ def make_plots(summary: pd.DataFrame, output: Path) -> None:
     figure, axes = plt.subplots(
         len(spatial_distributions),
         len(datasets),
-        figsize=(7.3 * len(datasets), 5.4 * len(spatial_distributions)),
+        figsize=(7.3 * len(datasets), 5.2 * len(spatial_distributions)),
         sharex=True,
         # Keep the original programs' independent vertical scaling.  This
         # prevents a high-variance panel from compressing the other curves.
@@ -1711,7 +1718,7 @@ def make_plots(summary: pd.DataFrame, output: Path) -> None:
     add_shared_xlabel(figure)
     figure.supylabel(
         "ACR (Mean of 100 trials " + r"$\mathrm{\pm}$" + " 1 s.d.)",
-        fontsize=25,
+        fontsize=29,
         fontweight="bold",
         # usetex=True,
         x=0.045,
