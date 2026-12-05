@@ -60,8 +60,12 @@ from matplotlib.text import Text
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.special import ndtr
 from scipy.sparse import coo_matrix
-plt.rcParams["mathtext.fontset"] = "cm"
-plt.rcParams["text.latex.preamble"] = r"\usepackage{bm}"
+plt.rcParams.update({
+    "font.family": "DejaVu Sans",
+    "font.weight": "normal",
+    "mathtext.fontset": "dejavusans",
+    "text.usetex": False,
+})
 
 EPS = 1e-10
 DEFAULT_REPLACEMENT_RATES = [round(x, 10) for x in np.linspace(0.0, 1.0, 11)]
@@ -1549,7 +1553,7 @@ def legend_line_sample(algorithm: str) -> DrawingArea:
 
 
 def legend_label(algorithm: str) -> OffsetBox:
-    """Use LaTeX only for the lambda expression inside an algorithm label."""
+    """Keep lambda expressions in the same sans-serif family as the labels."""
 
     text_properties = {"fontsize": 28, "fontweight": "normal"}
     if algorithm == "Blind-Following":
@@ -1567,7 +1571,7 @@ def legend_label(algorithm: str) -> OffsetBox:
             TextArea(f"{family} (", textprops=text_properties),
             TextArea(
                 rf"$\lambda={lam:.1f}$",
-                textprops={"fontsize": 31, "usetex": True},
+                textprops={"fontsize": 28},
             ),
             TextArea(")", textprops=text_properties),
         ],
@@ -1629,7 +1633,7 @@ def add_shared_legend(
 
 
 def add_shared_xlabel(figure: plt.Figure) -> None:
-    """Center a Matplotlib label followed by a LaTeX-rendered variable."""
+    """Center the label and variable with matching sans-serif typography."""
 
     label = TextArea(
         "Replacement rate",
@@ -1637,7 +1641,7 @@ def add_shared_xlabel(figure: plt.Figure) -> None:
     )
     variable = TextArea(
         r"$p$",
-        textprops={"fontsize": 34, "usetex": True},
+        textprops={"fontsize": 32},
     )
     packed_label = HPacker(
         children=[label, variable],
