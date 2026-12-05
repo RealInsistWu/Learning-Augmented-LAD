@@ -1,0 +1,176 @@
+# Learning-Augmented and Randomized Algorithms for Line Aggregation with Delays
+
+**Tianhang Lu, Runtian Ren, Shengcai Liu, Ke Tang**
+
+Guangdong Provincial Key Laboratory of Brain-Inspired Intelligent Computation, Department of Computer Science and Engineering, Southern University of Science and Technology, Shenzhen 518055, China
+
+Contact: `liusc3@sustech.edu.cn`
+
+[Overview](#overview) · [Key Results](#key-results) · [Repository Structure](#repository-structure) · [Quick Start](#quick-start) · [Reproducibility](#reproducibility) · [Citation](#citation)
+
+---
+
+## Overview
+
+This repository contains the experimental code for **Learning-Augmented and Randomized Algorithms for Line Aggregation with Delays** (AAAI 2027).
+
+Line Aggregation with Delays (LAD) models requests that arrive over time at positions on a rooted line. A service pays for the length it covers and clears pending requests within that length; requests accumulate delay cost until they are served. The paper studies how predictions and randomization improve online decisions about when to serve and how far to extend each service.
+
+The implementation includes synthetic instance generation, perturbed advice, an offline optimal benchmark, nine online algorithm configurations, aggregation of competitive ratios, and the six-panel experiment figure.
+
+**This is a code-only release.** Datasets, experiment CSV files, precomputed results and generated figures are not uploaded. The program generates synthetic instances and saves results locally.
+
+---
+
+## Key Results
+
+For a trust parameter $\lambda \in (0,1]$, the paper establishes the following guarantees:
+
+| Algorithm | Robustness | Consistency | Classical competitive ratio |
+| --- | --- | --- | --- |
+| Learning-Augmented Balance (LA-B) | $4/\lambda + 1/\lambda^2$ | $4+\lambda$ | $5$ at $\lambda=1$ |
+| Randomized Balance (RB) | — | — | $e+1$ |
+| Learning-Augmented Randomized Balance (LA-RB) | $e/\lambda + 1/\lambda^2$ | $e+\lambda$ | $e+1$ at $\lambda=1$ |
+
+The randomized guarantees hold against an oblivious adversary. The paper also establishes a randomized lower bound of $e$ for LAD.
+
+The experiments compare four LA-B settings, four LA-RB settings, and Blind-Following under two spatial distributions and three temporal request-count distributions. At $\lambda=1$, LA-B reduces to Balance and LA-RB reduces to RB.
+
+---
+
+## Repository Structure
+
+```text
+.
+├── main.py             # Instances, advice, offline benchmark, online algorithms and plots
+├── requirements.txt    # Pinned Python dependencies
+├── .gitignore          # Excludes datasets, generated results and local files
+└── README.md
+```
+
+`main.py` is self-contained and does not import project-local modules. Its main components are:
+
+| Component | Implementation |
+| --- | --- |
+| Synthetic instances | `generate_synthetic`, `spatial_probabilities`, `draw_counts` |
+| Advice perturbation and repair | `perturb_synthetic`, `repair_advice` |
+| Offline optimal benchmark | `offline_optimal` and the sparse MILP construction helpers |
+| Online algorithms | `simulate_balance_family`, `evaluate_algorithms` |
+| Experiment aggregation | `summarize`, `write_summary` |
+| Figure generation | `make_plots`, `save_figure` |
+
+---
+
+## Quick Start
+
+### 1. Environment Setup
+
+The code has been tested with Python 3.9 and the package versions pinned in `requirements.txt`.
+
+```bash
+git clone https://github.com/RealInsistWu/Learning-Augmented-LAD.git
+cd Learning-Augmented-LAD
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Plotting also requires a TeX installation providing `latex`, `dvipng` and `kpsewhich`, with the `bm`, `type1cm` and `type1ec` packages. Matplotlib uses the non-interactive Agg backend, so a display server is not required.
+
+### 2. Run a Small End-to-End Experiment
+
+```bash
+python main.py --quick --milp-time-limit 30 --out-dir results/smoke
+```
+
+The quick profile uses 16 time steps, 12 locations, one trial per distribution, and replacement rates $0$, $0.5$ and $1$. It checks the full generation, optimization, evaluation and plotting pipeline. Use the full protocol below for the paper's experimental settings.
+
+### 3. Run the Paper Settings
+
+```bash
+python main.py \
+  --time-steps 100 \
+  --locations 100 \
+  --synthetic-trials 100 \
+  --spatial-distributions uniform,discrete_normal \
+  --distributions poisson,lomax,iterated_poisson \
+  --replacement-rates 0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1 \
+  --lambdas 0.4,0.6,0.8,1 \
+  --seed 42 \
+  --error sd \
+  --out-dir results/paper
+```
+
+The default configuration matches these settings. The full experiment solves many offline optimization problems and takes substantially longer than the quick profile.
+
+### 4. Recreate Figures from Local Results
+
+After generating results locally:
+
+```bash
+python main.py --plot-only --out-dir results/paper
+```
+
+The output directory contains:
+
+```text
+results/paper/
+├── config.json           # Experiment parameters
+├── spatial_pmfs.csv      # Spatial probability distributions
+├── raw_results.csv       # Per-trial costs and competitive ratios
+├── summary_results.csv   # Mean, standard deviation and trial count
+├── acr.png               # Raster preview
+└── acr.pdf               # Publication figure
+```
+
+All of these outputs stay local and are excluded from version control. The PDF export draws Matplotlib text as vector outlines and preserves embedded Type 1 fonts for LaTeX-rendered expressions, avoiding Type 3 and CID/Identity-H fonts.
+
+For all command-line options:
+
+```bash
+python main.py --help
+```
+
+---
+
+## Reproducibility
+
+| Setting | Paper configuration |
+| --- | --- |
+| Time horizon and locations | $T=N=100$ |
+| Independent trials | 100 per spatial–temporal distribution pair |
+| Spatial distributions | Uniform and discrete normal |
+| Discrete-normal parameters | $\mu=(N+1)/2$, $\sigma=(N-1)/6$ |
+| Temporal distributions | Poisson, Lomax, and 10-times iterated Poisson |
+| Request delay rates | Independent $\operatorname{Unif}[0,1]$ samples |
+| Advice noise | Independent deletion and insertion at each time–location pair |
+| Replacement rates | $0,0.1,\ldots,1$ |
+| Trust parameters | $\lambda \in \{0.4,0.6,0.8,1\}$ |
+| Reported metric | Mean of per-trial online/OPT cost ratios |
+| Shaded bands | One standard deviation across trials (`--error sd`) |
+| Base random seed | 42 |
+
+The offline benchmark uses SciPy's HiGHS-backed mixed-integer solver over services at request-arrival times and request locations. The implementation checks solver success and verifies the extracted schedule against the optimization objective. The default relative MIP gap is $10^{-9}$. An optional `--milp-time-limit` limits each offline solve; an unsuccessful solve raises an error rather than being used as an optimal benchmark.
+
+Random seeds are derived deterministically from experiment identifiers. `--trial-start` selects the first zero-based trial ID when running separate trial ranges.
+
+---
+
+## Citation
+
+If you use this code in your research, please cite:
+
+```bibtex
+@inproceedings{lu2027learning,
+  title     = {Learning-Augmented and Randomized Algorithms for Line Aggregation with Delays},
+  author    = {Lu, Tianhang and Ren, Runtian and Liu, Shengcai and Tang, Ke},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}
+```
+
+---
+
+## Acknowledgments
+
+This work was supported in part by the Natural Science Foundation of China under Grant T2495254, Grant 92682123 and Grant 62502192.
