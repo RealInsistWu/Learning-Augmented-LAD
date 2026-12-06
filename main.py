@@ -3,7 +3,7 @@
 """Standalone LAD experiments for uniform and discrete-Normal spatial laws.
 
 This single file contains data generation, advice construction, the exact
-offline benchmark, all nine online algorithms, ACR aggregation, and plotting.
+offline benchmark, all nine online algorithms, AECR aggregation, and plotting.
 It does not import any project-local module.
 
 The default experiment uses T=N=100 and runs every temporal count distribution
@@ -16,7 +16,7 @@ the paper's Dataset, Advice, Algorithms, and Results subsections:
   time-location cells;
 * exact offline schedules used both as the denominator and as predictions;
 * four LA-B variants, four LA-RB variants, and Blind-Following;
-* arithmetic average competitive ratio over independent trials.
+* average empirical competitive ratio (AECR) over independent trials.
 
 The online algorithms are simulated in continuous time.  The exact offline
 benchmark uses the structural result from Section 5 of Bienkowski et al.
@@ -1343,7 +1343,7 @@ def summarize(raw: pd.DataFrame, error: str) -> pd.DataFrame:
         .agg(["mean", "std", "count"])
         .reset_index()
     )
-    summary = summary.rename(columns={"mean": "acr"})
+    summary = summary.rename(columns={"mean": "aecr"})
     if error == "se":
         summary["err"] = summary["std"] / np.sqrt(summary["count"])
     else:
@@ -1458,7 +1458,7 @@ def plot_algorithm_curve(
         else None
     )
     x = subset["replacement_rate"].to_numpy(float)
-    y = subset["acr"].to_numpy(float)
+    y = subset["aecr"].to_numpy(float)
     error = subset["err"].to_numpy(float)
     line, = axis.plot(
         x,
@@ -1728,14 +1728,14 @@ def make_plots(summary: pd.DataFrame, output: Path) -> None:
     add_shared_legend(figure, algorithms)
     add_shared_xlabel(figure)
     figure.supylabel(
-        "ACR (Mean of 100 trials " + r"$\mathrm{\pm}$" + " 1 s.d.)",
+        "AECR (Mean of 100 trials " + r"$\mathrm{\pm}$" + " 1 s.d.)",
         fontsize=29,
         fontweight="normal",
         # usetex=True,
         x=0.045,
     )
     figure.tight_layout(rect=[0.04, 0.04, 0.98, 0.92])
-    save_figure(figure, output, "acr")
+    save_figure(figure, output, "aecr")
     plt.close(figure)
 
 

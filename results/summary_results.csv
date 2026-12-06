@@ -1,4 +1,4 @@
-source,dataset,replacement_rate,algorithm,lambda,acr,std,count,err
+source,dataset,replacement_rate,algorithm,lambda,aecr,std,count,err
 discrete_normal,iterated_poisson,0.0,Blind-Following,,1.0,0.0,100,0.0
 discrete_normal,iterated_poisson,0.0,LA-B(lambda=0.4),0.4,1.6543981138267287,0.20643489090138914,100,0.20643489090138914
 discrete_normal,iterated_poisson,0.0,LA-B(lambda=0.6),0.6,1.7493406994594818,0.20748608846162636,100,0.20748608846162636
